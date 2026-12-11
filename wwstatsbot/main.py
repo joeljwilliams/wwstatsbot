@@ -27,7 +27,19 @@ from telegram.ext import (
 )
 
 from wwstatsbot.data import api, db, playerdata
-from wwstatsbot.handlers import achievements, admin, common, errors, gamesession, inline, misc, search, stats, welcome
+from wwstatsbot.handlers import (
+    achievements,
+    admin,
+    common,
+    errors,
+    gamesession,
+    inline,
+    language,
+    misc,
+    search,
+    stats,
+    welcome,
+)
 from wwstatsbot.render import templates as t
 from wwstatsbot.runtime import health, settings, webhook
 from wwstatsbot.runtime.logging_config import configure_logging
@@ -145,6 +157,7 @@ def build_application():
     app.add_handler(CommandHandler(["search", "sch"], search.display_search))
     app.add_handler(CommandHandler("schall", search.display_search_all))
     app.add_handler(CommandHandler("welcome", welcome.welcome_cmd))
+    app.add_handler(CommandHandler("lang", language.lang_cmd))
     app.add_handler(CommandHandler("about", misc.display_about))
     app.add_handler(CommandHandler("version", misc.display_version))
     app.add_handler(CommandHandler(["achievements", "achv"], achievements.display_achv))

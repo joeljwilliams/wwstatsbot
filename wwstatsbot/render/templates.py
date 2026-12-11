@@ -433,6 +433,16 @@ WELCOME_STATE_OFF = N_("off")
 WELCOME_GROUP_ONLY = N_("Join announcements are a group feature — there is nobody to announce here.")
 WELCOME_ADMINS_ONLY = N_("Only this group's admins can change join announcements.")
 
+# --- /lang (handlers/language.py) -------------------------------------------
+
+LANG_STATE = N_(
+    "Language: <b>{language}</b>\nSet it with <code>/lang {choices}</code>, or <code>/lang auto</code> to clear it."
+)
+LANG_SET = N_("Language set to <b>{language}</b>.")
+LANG_CLEARED = N_("Language cleared \N{EM DASH} now answering in <b>{language}</b>.")
+LANG_UNKNOWN = N_("I don't speak that. Try <code>/lang {choices}</code>, or <code>/lang auto</code>.")
+LANG_ADMINS_ONLY = N_("Only this group's admins can change its language.")
+
 # --- Inline mode result titles (handlers/inline.py) ------------------------
 
 INLINE_MY_MISSING = N_("My Missing Achievements")
