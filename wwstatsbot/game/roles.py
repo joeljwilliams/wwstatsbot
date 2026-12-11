@@ -369,8 +369,9 @@ ALIASES = _build_alias_index()
 #
 # The game bot prints roles in the group's language, so a dead row in a Persian game says
 # "💀 مرده - روستایی 👱" and nothing in the English registry can place it. These are the
-# names from the game's own `Persian Normal.xml`, one per role the file translates (the
-# Chef, Barkeep and Spumpkin are not in it, and the engine falls back to English for them).
+# names from the game's own `Persian Normal.xml`, one per role the file translates. The
+# Spumpkin has no string in the engine at all, in any language, so it only ever arrives in
+# English. Each is the role's own key (`Pacifist`, not the `Peace!` message beside it).
 #
 # A table of its own rather than more aliases on ROLES, because `normalise` runs everything
 # through unidecode: Persian letters come out as lossy Latin, so two distinct names could
@@ -400,12 +401,14 @@ FA_NAMES = {
     "sandman": "خواب گذار",
     "oracle": "پیشگوی نگاتیوی",
     "wolfman": "گرگ نما",
-    "pacifist": "صلح",
+    "pacifist": "صلح گرا",
     "wise_elder": "ریش سفید",
     "troublemaker": "دردسرساز",
     "chemist": "شیمیدان",
     "grave_digger": "گورکن",
     "augur": "رمال",
+    "chef": "سرآشپز",
+    "barkeep": "ساقی",
     "werewolf": "گرگینه",
     "alpha_wolf": "گرگ آلفا",
     "wolf_cub": "توله گرگ",
@@ -421,8 +424,9 @@ FA_NAMES = {
 }
 
 # Persian script, Arabic Supplement and the presentation forms: enough to say "this text is
-# Persian" without caring which letters.
-_PERSIAN_LETTER = re.compile(r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
+# Persian" without caring which letters. The harakat and tatweel are carved out of the
+# range — they are marks on a letter, and the file does write one into a name ("سرآَشپز").
+_PERSIAN_LETTER = re.compile(r"(?![\u064B-\u065F\u0670\u0640])[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
 
 # Keyboards disagree about two letters: the Arabic yeh and kaf look like the Persian ones
 # and are different code points, so a name typed on an Arabic layout would otherwise miss.

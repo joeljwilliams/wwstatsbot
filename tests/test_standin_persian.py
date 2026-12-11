@@ -189,7 +189,9 @@ def test_every_persian_name_is_a_role_and_none_collide():
         ("روستایی 👱", "villager"),
         ("🔪قاتل زنجیره ای", "serial_killer"),
         (" شیمیدان 👨‍🔬 ", "chemist"),
-        ("صلح!", "pacifist"),
+        ("صلح گرا☮️", "pacifist"),
+        (" سرآَشپز 🍚", "chef"),
+        ("ساقی 🍸", "barkeep"),
         ("گرگ آلفا ⚡️", "alpha_wolf"),
         ("پیشگو 👳", "seer"),
         ("پیشگوی رزرو 🙇", "apprentice_seer"),
@@ -209,8 +211,8 @@ def test_the_arabic_letters_a_keyboard_may_send_fold_to_the_persian_ones():
 
 
 def test_english_still_resolves_in_a_persian_group():
-    """The Chef is not translated, and `sf` is typed in any language."""
-    assert roles.resolve("the Chef 🍚") == ("chef",)
+    """The Spumpkin has no Persian string, and `sf` is typed in any language."""
+    assert roles.resolve("the Spumpkin") == ("spumpkin",)
     assert roles.resolve("sf") == roles.SEER_FOOL
 
 
