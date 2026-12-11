@@ -27,7 +27,7 @@ from telegram.ext import (
 )
 
 from wwstatsbot.data import api, db, playerdata
-from wwstatsbot.handlers import achievements, admin, errors, gamesession, inline, misc, search, stats, welcome
+from wwstatsbot.handlers import achievements, admin, common, errors, gamesession, inline, misc, search, stats, welcome
 from wwstatsbot.render import templates as t
 from wwstatsbot.runtime import health, settings, webhook
 from wwstatsbot.runtime.logging_config import configure_logging
@@ -131,6 +131,11 @@ def build_application():
     # Edits reach no handler at all. Registered first, and ahead of every group, because
     # this is a precondition all of them share rather than any one handler's business.
     app.add_handler(TypeHandler(Update, _drop_edited_messages), group=-2)
+
+    # Which language this update is answered in. Group -3 so it has run before any handler
+    # renders a word; it never stops the update. An edit that group -2 then drops has paid
+    # for a dictionary lookup, which is cheaper than ordering the two the other way round.
+    app.add_handler(TypeHandler(Update, common.set_update_language), group=-3)
 
     app.add_handler(CommandHandler("start", misc.startme))
     app.add_handler(CommandHandler("stats", stats.display_stats))
