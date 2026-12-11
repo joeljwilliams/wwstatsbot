@@ -20,14 +20,18 @@ Two distinctions are load-bearing and easy to collapse by accident:
   caller compute a reachable ceiling instead of a starting count.
 
 Role display names are **data, not prose** — they are the game's own vocabulary, and a
-player typing ``/role bk`` expects "Barkeep 🍸" back in any locale. They deliberately do
-not live in templates.py and are not translated, for the same reason command words aren't.
+player typing ``/role bk`` expects "Barkeep 🍸" back. They deliberately do not live in
+templates.py or the gettext catalogs: a translator would be inventing names the game already
+has. Where the game bot has an official name in the chat's language (``FA_NAMES``, lifted from
+its own language file) ``display`` uses that one, and everything else is English.
 """
 
 import difflib
 import re
 
 from unidecode import unidecode
+
+from wwstatsbot import i18n
 
 # --- Teams -----------------------------------------------------------------
 
@@ -444,6 +448,9 @@ def normalise_fa(text):
     return "".join(ch for ch in text.translate(_FA_FOLD) if _PERSIAN_LETTER.match(ch))
 
 
+# Display tables by language. English is the registry itself and needs no entry.
+NAMES_BY_LANG = {"fa": FA_NAMES}
+
 FA_ALIASES = {normalise_fa(name): role_id for role_id, name in FA_NAMES.items()}
 
 
@@ -495,7 +502,11 @@ def display(role_id):
     role = ROLES.get(role_id)
     if role is None:
         return role_id
-    return "{} {}".format(role["name"], role["emoji"])
+    # The name in the language of the update being handled, when the game has one. English is
+    # the fallback for every role the game never translated (the Spumpkin) and for every
+    # language without a table, so nothing renders differently until somebody asks for `fa`.
+    name = NAMES_BY_LANG.get(i18n.current_lang(), {}).get(role_id) or role["name"]
+    return "{} {}".format(name, role["emoji"])
 
 
 def team_of(role_id):

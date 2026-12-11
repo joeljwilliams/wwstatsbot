@@ -15,8 +15,9 @@ catalog per language.
   *explanations* around them, never the commands.
 - **Player names and mentions.** They are filled in by the bot.
 
-Role names are different: where the game bot has an official Persian name for a role, use
-exactly that spelling, so what players read here matches what the game says.
+- **Role names.** The bot already shows the game's own Persian name for each role (taken from
+  the game's language file), so they are not in the catalog. Where a sentence mentions a role
+  generally, use the same word the game uses.
 
 ## How to translate
 

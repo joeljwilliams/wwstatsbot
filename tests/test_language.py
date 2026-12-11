@@ -212,3 +212,56 @@ async def test_reading_the_state_needs_no_admin_and_no_api_call():
     msg = lang_message("/lang@wwstatsbot", "supergroup", user_id=6)
     await language.lang_cmd(FakeUpdate(message=msg), ctx)
     assert "English" in msg.last_reply
+
+
+# --- Role names ---------------------------------------------------------------------
+
+
+def test_a_role_is_named_in_the_chats_language():
+    from wwstatsbot.game import roles
+
+    i18n.set_current_lang("fa")
+    assert roles.display("villager") == "روستایی 👱"
+    i18n.set_current_lang("en")
+    assert roles.display("villager") == "Villager 👱"
+
+
+def test_every_translated_role_is_a_real_role_and_displays():
+    from wwstatsbot.game import roles
+
+    i18n.set_current_lang("fa")
+    for role_id, name in roles.FA_NAMES.items():
+        assert role_id in roles.ROLES
+        assert roles.display(role_id).startswith(name)
+
+
+def test_a_role_the_game_never_translated_stays_english():
+    from wwstatsbot.game import roles
+
+    missing = [r for r in roles.ROLES if r not in roles.FA_NAMES]
+    assert missing, "expected the Spumpkin at least"
+    i18n.set_current_lang("fa")
+    for role_id in missing:
+        assert roles.display(role_id) == "{} {}".format(roles.ROLES[role_id]["name"], roles.ROLES[role_id]["emoji"])
+
+
+def test_english_role_names_are_unchanged_by_the_table():
+    from wwstatsbot.game import roles
+
+    i18n.set_current_lang("en")
+    for role_id, role in roles.ROLES.items():
+        assert roles.display(role_id) == "{} {}".format(role["name"], role["emoji"])
+
+
+def test_a_persian_name_still_resolves_to_its_role():
+    from wwstatsbot.game import roles
+
+    i18n.set_current_lang("fa")
+    assert roles.resolve(roles.display("barkeep")) == ("barkeep",)
+
+
+def test_a_job_renders_in_its_chats_language():
+    common.set_job_language(FakeContext(chat_data={common.LANG_KEY: "fa"}))
+    assert i18n.current_lang() == "fa"
+    common.set_job_language(FakeContext())
+    assert i18n.current_lang() == "en"
