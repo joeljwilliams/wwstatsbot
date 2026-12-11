@@ -365,12 +365,98 @@ def _build_alias_index():
 ALIASES = _build_alias_index()
 
 
+# --- Persian ---------------------------------------------------------------
+#
+# The game bot prints roles in the group's language, so a dead row in a Persian game says
+# "💀 مرده - روستایی 👱" and nothing in the English registry can place it. These are the
+# names from the game's own `Persian Normal.xml`, one per role the file translates (the
+# Chef, Barkeep and Spumpkin are not in it, and the engine falls back to English for them).
+#
+# A table of its own rather than more aliases on ROLES, because `normalise` runs everything
+# through unidecode: Persian letters come out as lossy Latin, so two distinct names could
+# collide, and `test_no_alias_claims_two_roles` would be asserting about a guess.
+FA_NAMES = {
+    "villager": "روستایی",
+    "drunk": "مست",
+    "seer": "پیشگو",
+    "cursed": "نفرین شده",
+    "harlot": "فاحشه",
+    "beholder": "ناظر",
+    "gunner": "تفنگدار",
+    "traitor": "خائن",
+    "guardian_angel": "فرشته نگهبان",
+    "detective": "کاراگاه",
+    "apprentice_seer": "پیشگوی رزرو",
+    "cultist_hunter": "شکارچی",
+    "wild_child": "بچه وحشی",
+    "fool": "احمق",
+    "mason": "فراماسون",
+    "cupid": "الهه عشق",
+    "hunter": "کلانتر",
+    "mayor": "کدخدا",
+    "prince": "شاهزاده",
+    "clumsy": "پسر گیج",
+    "blacksmith": "آهنگر",
+    "sandman": "خواب گذار",
+    "oracle": "پیشگوی نگاتیوی",
+    "wolfman": "گرگ نما",
+    "pacifist": "صلح",
+    "wise_elder": "ریش سفید",
+    "troublemaker": "دردسرساز",
+    "chemist": "شیمیدان",
+    "grave_digger": "گورکن",
+    "augur": "رمال",
+    "werewolf": "گرگینه",
+    "alpha_wolf": "گرگ آلفا",
+    "wolf_cub": "توله گرگ",
+    "snow_wolf": "گرگ برفی",
+    "lycan": "گرگ ایکس",
+    "sorcerer": "جادوگر",
+    "cultist": "فرقه گرا",
+    "serial_killer": "قاتل زنجیره ای",
+    "arsonist": "آتش زن",
+    "tanner": "منافق",
+    "doppelganger": "همزاد",
+    "thief": "دزد",
+}
+
+# Persian script, Arabic Supplement and the presentation forms: enough to say "this text is
+# Persian" without caring which letters.
+_PERSIAN_LETTER = re.compile(r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
+
+# Keyboards disagree about two letters: the Arabic yeh and kaf look like the Persian ones
+# and are different code points, so a name typed on an Arabic layout would otherwise miss.
+_FA_FOLD = str.maketrans({"ي": "ی", "ك": "ک", "ة": "ه", "ۀ": "ه"})
+
+
+def normalise_fa(text):
+    """Fold a Persian role name to its lookup key: letters only, no spacing or emoji.
+
+    The ZWNJ that Persian uses inside compounds is not a letter and goes with the spaces,
+    which is what lets "نفرین‌شده" and "نفرین شده" be the same role.
+    """
+    if not text:
+        return ""
+    return "".join(ch for ch in text.translate(_FA_FOLD) if _PERSIAN_LETTER.match(ch))
+
+
+FA_ALIASES = {normalise_fa(name): role_id for role_id, name in FA_NAMES.items()}
+
+
 def resolve(text):
     """Role ids for a typed name: one id, two for the Seer/Fool pair, or () if unknown.
 
     Always a tuple, so callers cannot forget the ambiguous case and end up storing a bare
     string that means "seer" when the player only knows they were told they were one.
+
+    Text in Persian script is looked up by its own table first. English is the fallback for
+    it as well, since a Persian group still types "sf" and a role the file does not
+    translate arrives in English.
     """
+    if text and _PERSIAN_LETTER.search(text):
+        role_id = FA_ALIASES.get(normalise_fa(text))
+        if role_id is not None:
+            return (role_id,)
     return ALIASES.get(normalise(text), ())
 
 
