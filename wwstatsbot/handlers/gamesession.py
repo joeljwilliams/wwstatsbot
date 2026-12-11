@@ -1370,12 +1370,19 @@ def _alt_target(update, context, session_data):
 # The game bot's roster states its own counts — "Players Alive: 11/16" — which is what
 # makes /ad safe to apply as a full reset: the claim can be checked against what we parsed
 # before anything is written.
-_ROSTER_COUNTS = re.compile(r"Players\s+Alive:\s*(?P<alive>\d+)\s*/\s*(?P<total>\d+)", re.IGNORECASE)
+#
+# Persian is read as well (see the block of language notes above _GAME_OVER): the header is
+# the game's `PlayersAlive` string, and the ZWNJ some Persian keyboards put in "بازیکن‌های"
+# is allowed wherever the file has a plain space.
+_ROSTER_COUNTS = re.compile(
+    r"(?:Players\s+Alive|بازیکن[\s\u200c]*های[\s\u200c]+زنده):\s*(?P<alive>\d+)\s*/\s*(?P<total>\d+)",
+    re.IGNORECASE,
+)
 
 # A dead row carries the role the player was: "omu: 💀 Dead - the Serial Killer 🔪". Worth
 # reading, because a player who never got round to /role still contributes their role to
 # everyone else's achievements from the moment they die.
-_DEAD_ROW = re.compile(r"^(?P<name>.+?):\s*\S*\s*Dead\b\s*[-–—]\s*(?P<role>.+?)\s*$", re.IGNORECASE)
+_DEAD_ROW = re.compile(r"^(?P<name>.+?):\s*\S*\s*(?:Dead|مرده)\b\s*[-–—]\s*(?P<role>.+?)\s*$", re.IGNORECASE)
 
 
 def _transform_lines(session_data, changes):
@@ -1540,6 +1547,13 @@ _DOUSED_LINE = re.compile(r"doused the house of:\s*(?P<names>.+)", re.IGNORECASE
 # The separator, and also two letters inside some players' names.
 _DOUSED_JOIN = " and "
 
+# The same line in Persian ends "…آغشته به نفت کنید:" before the names, and its separator is
+# the game's own `And` string — " و " — which is why the join travels with the pattern: the
+# engine joins with whatever the group's language says, so the splitter has to be told.
+_DOUSED_LINE_FA = re.compile(r"آغشته\s+به\s+نفت\s+کنید\s*:\s*(?P<names>.+)")
+_DOUSED_JOIN_FA = " و "
+_DOUSED_FORMATS = ((_DOUSED_LINE, _DOUSED_JOIN), (_DOUSED_LINE_FA, _DOUSED_JOIN_FA))
+
 # An HTML mention arrives as a text_link pointing here.
 _TG_USER_URL = re.compile(r"^tg://user\?id=(?P<id>\d+)")
 
@@ -1588,7 +1602,7 @@ def _doused_owner(name, mentions, session_data):
     return _roster_row_owner(session_data, name)
 
 
-def _split_doused(blob, mentions, session_data):
+def _split_doused(blob, mentions, session_data, join=_DOUSED_JOIN):
     """The names in "A and B and C", in the order the game bot printed them.
 
     " and " is the separator *and* a substring of names people really use, so "Sand and
@@ -1597,7 +1611,7 @@ def _split_doused(blob, mentions, session_data):
     that makes somebody the message or the roster knows. With neither to check against, the
     plain split stands — a guess backed by nothing is worse than the obvious reading.
     """
-    pieces = blob.split(_DOUSED_JOIN)
+    pieces = blob.split(join)
     if not mentions and session_data is None:
         return [piece.strip() for piece in pieces if piece.strip()]
 
@@ -1608,7 +1622,7 @@ def _split_doused(blob, mentions, session_data):
         candidate = pieces[start].strip()
         while _doused_owner(candidate, mentions, session_data) is None and end + 1 < len(pieces):
             end += 1
-            candidate = _DOUSED_JOIN.join(pieces[start : end + 1]).strip()
+            candidate = join.join(pieces[start : end + 1]).strip()
         if _doused_owner(candidate, mentions, session_data) is None:
             # Nothing resolved at any length, so keep the plain reading: an unrecognised
             # name is still a doused house and still has to be listed.
@@ -1630,13 +1644,18 @@ async def doused_forward(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
     message = update.message
     body = message.text or message.caption or ""
-    found = _DOUSED_LINE.search(body)
+    found = join = None
+    for pattern, separator in _DOUSED_FORMATS:
+        found = pattern.search(body)
+        if found is not None:
+            join = separator
+            break
     if found is None:
         return
 
     session_data = session.get(context.chat_data)
     mentions = _printed_mentions(message)
-    names = _split_doused(found.group("names").strip(), mentions, session_data)
+    names = _split_doused(found.group("names").strip(), mentions, session_data, join)
     if not names:
         return
 
@@ -2718,28 +2737,47 @@ async def game_management_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE
 # learned game bot is ever read, a message id is acted on once, and the only path that
 # costs API calls — opening a session, one stats lookup per player — has a floor under it.
 
+# --- Languages ---------------------------------------------------------------
+#
+# Everything below that reads the game bot is matched against the game's own language
+# files (`GreyWolfDev/Werewolf`, `Werewolf for Telegram/Languages/*.xml`), whose strings
+# are the engine's `GetLocaleString` keys. English was the only one for a long time; Persian
+# (`Persian Normal.xml`, code `fa`) is added beside it as an alternative in each pattern
+# rather than as a second code path, because a message is told apart by its own words and a
+# group's language is not something this bot is told. The two scripts cannot collide.
+#
+# The key each pattern is read from is named, so the next language is a matter of looking
+# the same keys up in its file. A language file may also leave a key at its English default,
+# which is why the English alternative is never removed.
+
 # The game bot's closing message is the only one in the whole engine that carries this:
 # "Game Length: 00:14:22", appended once, at game end. Matched instead of the win messages
 # because those are GIF captions that differ in every one of the game's hundred-odd
-# language variants, while this one is a single string in a single place.
-_GAME_OVER = re.compile(r"Game\s+Length:\s*\d+:\d\d:\d\d")
+# language variants, while this one is a single string in a single place. (`EndTime`; in
+# Persian "مدت زمان بازی: 00:14:22".)
+_GAME_OVER = re.compile(r"(?:Game\s+Length|مدت\s+زمان\s+بازی):\s*\d+:\d\d:\d\d")
 
 # The end of a night, as the game bot announces it: a line that is nothing but "Day 3". The
 # flavour above it is what a reader notices and is the wrong thing to match — it says
 # whether anybody died, it is different again for a murderer, a harlot or a quiet night, and
 # there is a translation of every variant. The day number is structural, printed once a day,
 # and the same in every one of them. Like _ROSTER_COUNTS and _GAME_OVER, it is read in
-# English only, and a group playing in another language simply never gets the nudge.
+# English and Persian only, and a group playing in another language never gets the nudge.
 #
 # Any day, not strictly Day 1: the nudge fires once per session anyway, so this reads as
 # "the first night that ended while we were watching" — which is Day 1 in an ordinary game
 # and still the right moment in a session that opened halfway through one.
-_DAY_BREAKS = re.compile(r"^\s*Day\s+\d+\s*$", re.MULTILINE)
+#
+# (`Day`; Persian "روز 3".)
+_DAY_BREAKS = re.compile(r"^\s*(?:Day|روز)\s+\d+\s*$", re.MULTILINE)
 
 # The other end of the same day. "Night has fallen." opens the message the game bot posts
 # when the lynch phase is over — after a lynch, after a tie, and after a Pacifist talks the
 # village out of one, which is three different messages with that one line in common.
-_NIGHT_FALLS = re.compile(r"Night has fallen", re.IGNORECASE)
+#
+# (`NightTime`; Persian "شب شد و ستاره تو آسمون نشسته!". Only the opening is matched, since
+# the rest is the night's length and a sign-off.)
+_NIGHT_FALLS = re.compile(r"Night has fallen|شب\s+شد\s+و\s+ستاره", re.IGNORECASE)
 
 # A game bot posts a player list every phase it changed in, so the expensive path is worth
 # a floor and the cheap ones are not: following a roster is local work plus an edit the
@@ -2756,10 +2794,10 @@ _AUTO_SEEN_KEY = "game_bot_seen_message_id"
 # yet, and the roster that arrives next is what says who was playing (see session.py's
 # early-reveal section, and _early_role below).
 #
-# English only, like _GAME_OVER and _DAY_BREAKS beside it. A group playing in another
-# language keeps what it has: reveals typed before the roster are lost, as they were for
+# (`StartingGameWait`; Persian "ایول بازی شروع شد 😃 …".) A group playing in a language not
+# listed above keeps what it has: reveals typed before the roster are lost, as they were for
 # everybody until now.
-_GAME_STARTING = re.compile(r"Game\s+is\s+starting", re.IGNORECASE)
+_GAME_STARTING = re.compile(r"Game\s+is\s+starting|بازی\s+شروع\s+شد", re.IGNORECASE)
 
 # How long a reveal is held for a roster that has not come. The gap this exists to cover is
 # five to ten seconds, so a minute is generous rather than tight — and everything past it is
