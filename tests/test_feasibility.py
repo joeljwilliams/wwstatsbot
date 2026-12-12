@@ -750,3 +750,27 @@ def test_a_thief_reaches_what_a_stolen_doppelganger_could_copy():
 def test_a_thief_adds_no_copy_reach_without_a_doppelganger():
     c = comp("thief", "alpha_wolf", "werewolf", "villager")
     assert "alpha_wolf" not in feasibility.reachable_roles(("thief",), c)
+
+
+THIEF_DG_GAME = {
+    "th": ("thief",),
+    "dg": ("doppelganger",),
+    "al": ("alpha_wolf",),
+    "sk": ("serial_killer",),
+    "vil": ("villager",),
+}
+
+
+def test_a_stolen_doppelganger_who_named_a_model_reaches_only_that_model():
+    """The seat is stolen with its choice: a model of the serial killer is not the Alpha."""
+    c = feasibility.Composition(THIEF_DG_GAME.values())
+    f = model_facts(THIEF_DG_GAME, dg="sk")
+    assert "alpha_wolf" not in feasibility.reachable_roles(("thief",), c, f, "th")
+    f = model_facts(THIEF_DG_GAME, dg="al")
+    assert "alpha_wolf" in feasibility.reachable_roles(("thief",), c, f, "th")
+
+
+def test_a_stolen_doppelganger_with_no_model_yet_leaves_the_table_open():
+    c = feasibility.Composition(THIEF_DG_GAME.values())
+    f = model_facts(THIEF_DG_GAME)
+    assert "alpha_wolf" in feasibility.reachable_roles(("thief",), c, f, "th")
