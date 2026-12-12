@@ -1,6 +1,6 @@
 [project]
 name = "wwstatsbot"
-version = "2.48.0"
+version = "2.48.1"
 description = "Werewolf for Telegram stats bot (@wwstatsbot)"
 requires-python = ">=3.12"
 # Pinned to the versions the bot is known to run on today. This is a snapshot of
@@ -17,13 +17,18 @@ dependencies = [
 ]
 
 [dependency-groups]
+# Just enough to compile message catalogs. Its own group so the Dockerfile can install Babel
+# without pytest, ruff and the Railway SDK; `dev` includes it, so a local `uv sync` is unchanged.
+i18n = [
+    "babel>=2.18.0",
+]
 dev = [
+    { include-group = "i18n" },
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
     "pytest-cov>=5.0",
     "fakeredis>=2.37",
     "ruff>=0.14",
-    "babel>=2.18.0",
     # Not a bot dependency and not test tooling: the Railway CLI imports this to
     # evaluate .railway/railway.py. Nothing in the image or the suite touches it.
     "railway-sdk>=0.2.0",

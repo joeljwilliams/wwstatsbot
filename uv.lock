@@ -464,7 +464,7 @@ wheels = [
 
 [[package]]
 name = "wwstatsbot"
-version = "2.48.0"
+version = "2.48.1"
 source = { virtual = "." }
 dependencies = [
     { name = "asyncpg" },
@@ -485,6 +485,9 @@ dev = [
     { name = "pytest-cov" },
     { name = "railway-sdk" },
     { name = "ruff" },
+]
+i18n = [
+    { name = "babel" },
 ]
 
 [package.metadata]
@@ -508,3 +511,4 @@ dev = [
     { name = "railway-sdk", specifier = ">=0.2.0" },
     { name = "ruff", specifier = ">=0.14" },
 ]
+i18n = [{ name = "babel", specifier = ">=2.18.0" }]
