@@ -99,7 +99,7 @@ def _tags(*names):
 ROLES = {
     # --- Village ---
     "villager": {"name": "Villager", "emoji": "👱", "team": VILLAGE, "tags": _tags(), "aliases": ("vg", "lvg")},
-    "drunk": {"name": "Drunk", "emoji": "🍻", "team": VILLAGE, "tags": _tags(), "aliases": ()},
+    "drunk": {"name": "Drunk", "emoji": "🍻", "team": VILLAGE, "tags": _tags(), "aliases": ("dr",)},
     "seer": {"name": "Seer", "emoji": "👳", "team": VILLAGE, "tags": _tags(), "aliases": ("se",)},
     "cursed": {
         "name": "Cursed",
@@ -108,7 +108,13 @@ ROLES = {
         "tags": _tags(POTENTIAL_WOLF, ROLE_SWING),
         "aliases": (),
     },
-    "harlot": {"name": "Harlot", "emoji": "💋", "team": VILLAGE, "tags": _tags(VISITOR), "aliases": ("slut", "hoe")},
+    "harlot": {
+        "name": "Harlot",
+        "emoji": "💋",
+        "team": VILLAGE,
+        "tags": _tags(VISITOR),
+        "aliases": ("slut", "hoe", "ha"),
+    },
     "beholder": {"name": "Beholder", "emoji": "👁", "team": VILLAGE, "tags": _tags(), "aliases": ("bh",)},
     "gunner": {"name": "Gunner", "emoji": "🔫", "team": VILLAGE, "tags": _tags(KILLER), "aliases": ()},
     # Wolf-team by win condition, but a villager in every mechanical sense until the last

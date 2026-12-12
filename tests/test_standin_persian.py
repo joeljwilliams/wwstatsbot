@@ -212,10 +212,12 @@ def test_app_is_the_apprentice_seer():
 
 
 def test_two_letter_forms_seen_in_production():
-    """`se`, `sf` and `va` were typed on 2026-12-12; `sf` already meant the Seer/Fool pair."""
+    """`se`, `sf`, `va`, `dr` and `ha` were typed on 2026-12-12; `sf` already meant the Seer/Fool pair."""
     assert roles.resolve("se") == ("seer",)
     assert roles.resolve("sf") == roles.SEER_FOOL
     assert roles.resolve("va") == ("serial_killer",)
+    assert roles.resolve("dr") == ("drunk",)
+    assert roles.resolve("ha") == ("harlot",)
 
 
 @pytest.mark.parametrize(
