@@ -735,3 +735,18 @@ def test_every_catalogue_player_expression_is_valid():
             continue
         ok, message = feasibility.validate_player(gate)
         assert ok, "{}: {} -- {}".format(rule["name"], gate, message)
+
+
+def test_a_thief_reaches_what_a_stolen_doppelganger_could_copy():
+    """Thief steals the Doppelganger seat, picks the Alpha as their model, becomes the Alpha.
+
+    The Alpha is steal-immune, so it was never reached directly — only through the copy.
+    """
+    c = comp("thief", "doppelganger", "alpha_wolf", "werewolf", "serial_killer", "villager")
+    assert "alpha_wolf" in feasibility.reachable_roles(("thief",), c)
+    assert "alpha_wolf" in feasibility.reachable_roles(("villager",), c)
+
+
+def test_a_thief_adds_no_copy_reach_without_a_doppelganger():
+    c = comp("thief", "alpha_wolf", "werewolf", "villager")
+    assert "alpha_wolf" not in feasibility.reachable_roles(("thief",), c)

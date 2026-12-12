@@ -398,6 +398,15 @@ def reachable_roles(candidates, composition, facts=None, key=None):
     stealable = [role for role in composition.roles if not roles_registry.has_tag(role, roles_registry.STEAL_IMMUNE)]
     if composition.present("thief") and any(role in stealable for role in candidates):
         reachable.update(stealable)
+        # ...and a stolen Doppelgänger is a Doppelgänger whose choice is still to make. The
+        # Thief who takes that seat picks their own role model, so everything a Doppelgänger
+        # could copy — an Alpha included, which the Thief could never rob directly — is within
+        # reach too. Without this the Thief's list missed Strongest Alpha in a game where the
+        # route was real. Unnarrowed on purpose: a model somebody *else* named says nothing
+        # about the one the new Doppelgänger will pick. Skipped for a holder who already is
+        # one, whose own copy was narrowed above and who the theft does not reopen.
+        if "doppelganger" in stealable and "doppelganger" not in candidates:
+            reachable.update(composition.roles)
 
     # The bar turns lowly villagers into drunks.
     if "villager" in candidates and composition.present("barkeep"):
