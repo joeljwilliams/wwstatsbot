@@ -194,6 +194,10 @@ def test_every_persian_name_is_a_role_and_none_collide():
         ("صلح", "pacifist"),
         ("الهه", "cupid"),
         ("گرگ", "werewolf"),
+        ("روس", "villager"),
+        ("الفا", "alpha_wolf"),
+        ("ریش", "wise_elder"),
+        ("الکلی", "drunk"),
     ],
 )
 def test_the_first_word_of_a_compound_persian_name_resolves(typed, expected):

@@ -476,6 +476,10 @@ FA_SHORT_FORMS = {
         "صلح": "pacifist",
         "الهه": "cupid",
         "گرگ": "werewolf",
+        "روس": "villager",
+        "الفا": "alpha_wolf",
+        "ریش": "wise_elder",
+        "الکلی": "drunk",
     }.items()
 }
 
