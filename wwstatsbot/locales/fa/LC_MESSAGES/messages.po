@@ -228,13 +228,6 @@ msgid ""
 "<i>Couldn't check: {names}</i>\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:131
-#, python-brace-format
-msgid ""
-"\n"
-"<i>{names} ignored as alts</i>\n"
-msgstr ""
-
 #: wwstatsbot/render/templates.py:136
 msgid ""
 "Invalid parameter! Syntax:\n"
