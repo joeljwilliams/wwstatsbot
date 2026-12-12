@@ -5,6 +5,7 @@ import html
 import structlog
 from telegram import MessageEntity
 
+from wwstatsbot import i18n
 from wwstatsbot.data import db
 from wwstatsbot.runtime import settings
 
@@ -191,3 +192,48 @@ def mentioned_users(message):
         elif ent.type == MessageEntity.MENTION:
             unresolved.append(body[ent.offset : ent.offset + ent.length])
     return users, unresolved
+
+
+# --- The language this update is answered in --------------------------------
+#
+# Stored per chat in `chat_data`, so it costs no query, survives a restart with REDIS_URL set
+# and is a plain string (JSON-safe). Absent means "nobody chose", which is not the same as
+# English: a private chat then follows the user's Telegram app language, a group never does.
+LANG_KEY = "lang"
+
+
+def stored_lang(chat_data):
+    """The chat's chosen language, or None. Tolerates chat_data being None (inline queries)."""
+    if not chat_data:
+        return None
+    return i18n.normalise_lang(chat_data.get(LANG_KEY))
+
+
+def update_language(update, chat_data):
+    """Resolve the language for one update. Pure, so it is testable without a dispatcher."""
+    chat = update.effective_chat
+    chat_type = getattr(chat, "type", None)
+    if chat_type is None and getattr(update, "inline_query", None) is not None:
+        # An inline query has no chat; `sender` means it is being typed into a private
+        # conversation, and it is the asker's own app language that is meaningful there.
+        inline_type = update.inline_query.chat_type
+        chat_type = "private" if inline_type in (None, "sender") else inline_type
+    user = update.effective_user
+    return i18n.resolve_lang(
+        chat_type=chat_type,
+        stored_lang=stored_lang(chat_data),
+        telegram_lang=getattr(user, "language_code", None),
+    )
+
+
+async def set_update_language(update, context):
+    """Dispatcher gate: fix the render language before any other handler runs.
+
+    Registered in a group of its own ahead of everything (see main.py). It never stops the
+    update and never raises — a failure here must cost the language, not the answer.
+    """
+    try:
+        i18n.set_current_lang(update_language(update, context.chat_data))
+    except Exception:
+        logger.warning("language_resolution_failed")
+        i18n.set_current_lang(i18n.DEFAULT_LANG)

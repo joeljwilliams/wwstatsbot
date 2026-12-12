@@ -17,6 +17,7 @@ Three properties this module guarantees, each with a test:
   user's app, which may be absent entirely or name a language we do not have.
 """
 
+import contextvars
 import gettext
 import pathlib
 
@@ -139,6 +140,31 @@ def translator(lang):
     resolved = Translator(lang, catalog)
     _CATALOGS[lang] = resolved
     return resolved
+
+
+# --- The language of the update being handled ------------------------------
+#
+# Templates are read as plain module attributes from some two hundred call sites — raw,
+# concatenated and `.format()`-ed — so threading a language through each of them would touch
+# every handler and builder and gain nothing. Instead the language of the update in hand is
+# held in a context variable, set once per update by `handlers.common.set_update_language`
+# (the first thing the dispatcher runs), and `render/templates.py` translates on attribute
+# access. A ContextVar rather than a global because PTB can run updates concurrently, and a
+# task that was spawned for an update inherits a copy of it.
+#
+# Code that runs outside an update — a job firing, startup — sees the default, English,
+# which is exactly what it rendered before any of this existed.
+_CURRENT = contextvars.ContextVar("wwstatsbot_lang", default=DEFAULT_LANG)
+
+
+def current_lang():
+    """The language templates are being rendered in right now."""
+    return _CURRENT.get()
+
+
+def set_current_lang(lang):
+    """Render in `lang` from here on, in this context. Unsupported values mean English."""
+    _CURRENT.set(normalise_lang(lang) or DEFAULT_LANG)
 
 
 def reset_cache():
