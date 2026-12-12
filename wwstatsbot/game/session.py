@@ -282,6 +282,9 @@ def set_roles(session, user_id, role_ids):
     whether their reveal landed, and must not undo the `/rm` they already made — and
     dropped when the player moves to a different role, including from one model role to the
     other, since a Wild Child's pick says nothing about whom a Doppelgänger copies.
+
+    Dropped from the *player*, not lost: `_carry_role_models` hands it to whoever next holds
+    that role, so a theft done with two `/role`s does not make the new holder choose again.
     """
     entry = player(session, user_id)
     if entry is None:
