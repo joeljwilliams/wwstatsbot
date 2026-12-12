@@ -184,6 +184,34 @@ def test_every_persian_name_is_a_role_and_none_collide():
 
 
 @pytest.mark.parametrize(
+    "typed, expected",
+    [
+        ("فرقه", "cultist"),
+        ("جادو", "sorcerer"),
+        ("فرشته", "guardian_angel"),
+        ("قاتل", "serial_killer"),
+        ("گور", "grave_digger"),
+        ("صلح", "pacifist"),
+        ("الهه", "cupid"),
+        ("گرگ", "werewolf"),
+    ],
+)
+def test_the_first_word_of_a_compound_persian_name_resolves(typed, expected):
+    """Typed in production on 2026-12-12 and refused: players abbreviate to the first word."""
+    assert roles.resolve(typed) == (expected,)
+
+
+def test_the_short_persian_forms_do_not_shadow_a_full_name():
+    assert not set(roles.FA_SHORT_FORMS) & set(roles.FA_ALIASES)
+    assert roles.resolve("گرگ آلفا") == ("alpha_wolf",)
+    assert roles.resolve("قاتل زنجیره ای") == ("serial_killer",)
+
+
+def test_app_is_the_apprentice_seer():
+    assert roles.resolve("app") == ("apprentice_seer",)
+
+
+@pytest.mark.parametrize(
     "printed, expected",
     [
         ("روستایی 👱", "villager"),
