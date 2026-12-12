@@ -75,7 +75,7 @@ _FULL_LIST_PREFIX = "standin:full:"
 _STOP_ARM_SECONDS = 15
 
 # Only these two roles have a role model, so only they are valid /rm targets.
-_ROLE_MODEL_ROLES = ("wild_child", "doppelganger")
+_ROLE_MODEL_ROLES = session.ROLE_MODEL_ROLES
 
 # "I am the Beholder and there is no Seer." The Beholder is shown the real Seer at the
 # start of the game, so this is the one claim that can settle the Seer/Fool question for
@@ -497,7 +497,7 @@ def _remember_table(context, session_data):
 
     The **whole** table, dead included. Achievements do not die with the player, and a
     list that shrank every round would look exactly like a mention having gone missing —
-    the failure /schall already names dropped alts to avoid. That is also why the session
+    the failure /schall's "Couldn't check" line already exists to avoid. That is also why the session
     is the source rather than the roster message it came from: the game bot stops linking a
     player once they are out, so its later lists name only the living, while the session
     keeps everybody and their ids for the length of the game.

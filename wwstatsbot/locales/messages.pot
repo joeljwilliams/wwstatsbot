@@ -240,39 +240,32 @@ msgid ""
 "<i>Couldn't check: {names}</i>\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:131
-#, python-brace-format
-msgid ""
-"\n"
-"<i>{names} ignored as alts</i>\n"
-msgstr ""
-
-#: wwstatsbot/render/templates.py:136
+#: wwstatsbot/render/templates.py:133
 msgid ""
 "Invalid parameter! Syntax:\n"
 "<code>/sch [achievement_to_search]</code>\n"
 "(reply to a message that mentions players)"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:138
+#: wwstatsbot/render/templates.py:135
 msgid "This list has expired. Please run /sch again."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:141
+#: wwstatsbot/render/templates.py:138
 msgid "Everyone mentioned there is marked as an alt, so there's nobody to check."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:144
+#: wwstatsbot/render/templates.py:141
 #, python-brace-format
 msgid "Only {name} can switch this list. Send /sch yourself to get your own."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:150
+#: wwstatsbot/render/templates.py:147
 #, python-brace-format
 msgid "🕐 <i>{age}</i>\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:154
+#: wwstatsbot/render/templates.py:151
 #, python-brace-format
 msgid ""
 "Reply to a message that mentions players with <code>/sch "
@@ -282,7 +275,7 @@ msgid ""
 "roster, so you can skip the reply."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:160
+#: wwstatsbot/render/templates.py:157
 #, python-brace-format
 msgid ""
 "This chat's remembered player list is more than {ttl} old, so I've "
@@ -291,73 +284,73 @@ msgid ""
 "start again, or let me run the game and I'll keep the roster myself."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:174
+#: wwstatsbot/render/templates.py:171
 #, python-brace-format
 msgid ""
 "\n"
 "<i>🕐 The stats site is unreachable — this is what I last saw, {age}.</i>"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:179
+#: wwstatsbot/render/templates.py:176
 msgid "moments ago"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:180
+#: wwstatsbot/render/templates.py:177
 #, python-brace-format
 msgid "{count}m ago"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:181
+#: wwstatsbot/render/templates.py:178
 #, python-brace-format
 msgid "{count}h ago"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:182
+#: wwstatsbot/render/templates.py:179
 #, python-brace-format
 msgid "{count}d ago"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:194
+#: wwstatsbot/render/templates.py:191
 #, python-brace-format
 msgid ""
 "🏆 <a href='https://t.me/{username}'>{name}</a>{badge} unlocked {count} "
 "new achievement{plural}:\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:197
+#: wwstatsbot/render/templates.py:194
 #, python-brace-format
 msgid ""
 "🏆 <a href='tg://user?id={user_id}'>{name}</a>{badge} unlocked {count} new"
 " achievement{plural}:\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:199
+#: wwstatsbot/render/templates.py:196
 #, python-brace-format
 msgid "• <b>{name}</b>\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:202
+#: wwstatsbot/render/templates.py:199
 #, python-brace-format
 msgid "<i>…and {count} more.</i>\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:209
+#: wwstatsbot/render/templates.py:206
 #, python-brace-format
 msgid ""
 "Found info for <b>{count}</b> achievement{plural} from that list.\n"
 "Tap the button to get the info cards in your PM."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:212
+#: wwstatsbot/render/templates.py:209
 #, python-brace-format
 msgid "Could not match: {names}"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:213
+#: wwstatsbot/render/templates.py:210
 msgid "📥 Send me the info in PM"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:216
+#: wwstatsbot/render/templates.py:213
 #, python-brace-format
 msgid ""
 "\n"
@@ -365,15 +358,15 @@ msgid ""
 "<i>{index}/{total}</i>"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:217
+#: wwstatsbot/render/templates.py:214
 msgid "◀️ Prev"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:218
+#: wwstatsbot/render/templates.py:215
 msgid "Next ▶️"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:219
+#: wwstatsbot/render/templates.py:216
 #, python-brace-format
 msgid "📄 Send all {count}"
 msgstr ""
@@ -383,32 +376,32 @@ msgstr ""
 msgid "<a href='tg://user?id={user_id}'>{name}</a>{badge}"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:228
+#: wwstatsbot/render/templates.py:225
 msgid ""
 "Reply to a <b>Possible Achievements</b> message with <code>/roll "
 "&lt;achievement&gt;</code> and I'll pick between the players who can "
 "still get it."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:231
+#: wwstatsbot/render/templates.py:228
 msgid ""
 "I can't find any players in that message. Reply to a Possible "
 "Achievements post."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:232
+#: wwstatsbot/render/templates.py:229
 #, python-brace-format
 msgid "Nobody in that list can get <b>{name}</b>."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:235
+#: wwstatsbot/render/templates.py:232
 #, python-brace-format
 msgid ""
 "<b>{name}</b> matches more than one achievement in that list — be more "
 "specific."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:238
+#: wwstatsbot/render/templates.py:235
 #, python-brace-format
 msgid ""
 "Rolling <b>{name}</b> for {players}…\n"
@@ -416,16 +409,16 @@ msgid ""
 "🎯 Winner is <b>{winner}</b>"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:240
+#: wwstatsbot/render/templates.py:237
 #, python-brace-format
 msgid "{winner} is the only one who can get <b>{name}</b> — no roll needed."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:242
+#: wwstatsbot/render/templates.py:239
 msgid "Reply to a 'Possible Achievements' message with <code>/info</code>."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:244
+#: wwstatsbot/render/templates.py:241
 msgid ""
 "No achievements found in that message. Make sure it contains lines like "
 "<code>- Achievement Name</code>."
@@ -435,11 +428,11 @@ msgstr ""
 msgid "No matching achievements found."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:247
+#: wwstatsbot/render/templates.py:244
 msgid "This request has expired. Please run /info again."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:248
+#: wwstatsbot/render/templates.py:245
 msgid "Those achievements are no longer available."
 msgstr ""
 
@@ -449,300 +442,300 @@ msgid ""
 " then Start), then tap the button again."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:252
+#: wwstatsbot/render/templates.py:249
 msgid "Sent the achievement info to your PM ✅"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:253
+#: wwstatsbot/render/templates.py:250
 #, python-brace-format
 msgid "Sent {count} card{plural} to your PM ✅"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:269
+#: wwstatsbot/render/templates.py:266
 #, python-brace-format
 msgid ""
 "Missing for <a href='tg://user?id={user_id}'>{name}</a>{badge} ({count}):"
 "\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:270
+#: wwstatsbot/render/templates.py:267
 #, python-brace-format
 msgid " - <code>{name}</code>\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:275
+#: wwstatsbot/render/templates.py:272
 #, python-brace-format
 msgid "<blockquote expandable>{rows}</blockquote>"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:277
+#: wwstatsbot/render/templates.py:274
 #, python-brace-format
 msgid "<i>…and {extra} more.</i>\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:280
+#: wwstatsbot/render/templates.py:277
 #, python-brace-format
 msgid ""
 "<a href='tg://user?id={user_id}'>{name}</a>{badge} has nothing left to "
 "earn. 🏆"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:284
+#: wwstatsbot/render/templates.py:281
 #, python-brace-format
 msgid "*ATTAINED ({attained}/{total}):*\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:285
+#: wwstatsbot/render/templates.py:282
 #, python-brace-format
 msgid "*MISSING ({missing}/{total}):*\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:286
+#: wwstatsbot/render/templates.py:283
 #, python-brace-format
 msgid ""
 "*MISSING AND ATTAINABLE VIA PLAYING ({count}/{total}):*\n"
 "\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:287
+#: wwstatsbot/render/templates.py:284
 #, python-brace-format
 msgid ""
 "*NOT DIRECTLY ATTAINABLE VIA PLAYING ({count}/{total}):*\n"
 "\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:288
+#: wwstatsbot/render/templates.py:285
 #, python-brace-format
 msgid ""
 "*INACTIVE ({count}/{total}):*\n"
 "\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:290
+#: wwstatsbot/render/templates.py:287
 #, python-brace-format
 msgid ""
 "`- {name}`\n"
 ">>> _{desc}_\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:296
+#: wwstatsbot/render/templates.py:293
 msgid "Only the superuser can add admins."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:297
+#: wwstatsbot/render/templates.py:294
 msgid "Only the superuser can remove admins."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:298
+#: wwstatsbot/render/templates.py:295
 msgid "Only the superuser can list admins."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:299
+#: wwstatsbot/render/templates.py:296
 msgid "Only the superuser can run raw SQL."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:300
+#: wwstatsbot/render/templates.py:297
 msgid "Only admins can edit notes."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:302
+#: wwstatsbot/render/templates.py:299
 msgid "Usage: reply to a user with /addadmin, or /addadmin <user_id>."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:303
+#: wwstatsbot/render/templates.py:300
 msgid "Usage: reply to a user with /deladmin, or /deladmin <user_id>."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:304
+#: wwstatsbot/render/templates.py:301
 #, python-brace-format
 msgid "Added <a href='tg://user?id={user_id}'>{name}</a> as an admin."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:305
+#: wwstatsbot/render/templates.py:302
 msgid "Only the superuser can hand out badges."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:307
+#: wwstatsbot/render/templates.py:304
 msgid ""
 "Usage: <code>/setemoji &lt;user id&gt; &lt;emoji&gt;</code>, or the same "
 "in reply to somebody.\n"
 "<i>With no emoji it takes the badge away.</i>"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:310
+#: wwstatsbot/render/templates.py:307
 #, python-brace-format
 msgid "<a href='tg://user?id={user_id}'>{name}</a> now carries {badge}"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:311
+#: wwstatsbot/render/templates.py:308
 #, python-brace-format
 msgid "<a href='tg://user?id={user_id}'>{name}</a> has no badge any more."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:312
+#: wwstatsbot/render/templates.py:309
 #, python-brace-format
 msgid "<a href='tg://user?id={user_id}'>{name}</a> had no badge to take away."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:313
+#: wwstatsbot/render/templates.py:310
 #, python-brace-format
 msgid "That is {count} characters. A badge is one emoji, up to {limit}."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:317
+#: wwstatsbot/render/templates.py:314
 msgid ""
 "\n"
 "<i>This bot may not send premium emoji, so the plain one was kept "
 "instead.</i>"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:318
+#: wwstatsbot/render/templates.py:315
 #, python-brace-format
 msgid "Removed admin {user_id}."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:319
+#: wwstatsbot/render/templates.py:316
 msgid "That user is not an admin."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:320
+#: wwstatsbot/render/templates.py:317
 msgid "No admins yet."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:321
+#: wwstatsbot/render/templates.py:318
 msgid "<b>Admins:</b>"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:322
+#: wwstatsbot/render/templates.py:319
 #, python-brace-format
 msgid "<code>{user_id}</code> {name}{username}"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:323
+#: wwstatsbot/render/templates.py:320
 msgid "(unknown)"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:327
+#: wwstatsbot/render/templates.py:324
 msgid ""
 "Reply to an achievement /info card with <code>/setnote "
 "&lt;note&gt;</code> or <code>/setnote prob &lt;probability&gt;</code>."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:331
+#: wwstatsbot/render/templates.py:328
 msgid ""
 "Please provide the text: <code>/setnote &lt;note&gt;</code> or "
 "<code>/setnote prob &lt;probability&gt;</code>. Use /clearnote to remove "
 "a field."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:335
+#: wwstatsbot/render/templates.py:332
 msgid ""
 "Reply to an achievement /info card with <code>/clearnote</code> (memo), "
 "<code>/clearnote prob</code>, or <code>/clearnote all</code>."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:338
+#: wwstatsbot/render/templates.py:335
 msgid ""
 "Could not identify the achievement from that message. Reply to a single "
 "/info card."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:339
+#: wwstatsbot/render/templates.py:336
 msgid ""
 "Note updated.\n"
 "\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:342
+#: wwstatsbot/render/templates.py:339
 msgid ""
 "Usage: <code>/db &lt;sql&gt;</code>\n"
 "Runs a single SQL statement."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:343
+#: wwstatsbot/render/templates.py:340
 #, python-brace-format
 msgid ""
 "<b>SQL error:</b>\n"
 "<pre>{error}</pre>"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:344
+#: wwstatsbot/render/templates.py:341
 #, python-brace-format
 msgid "<pre>{body}</pre>{footer}"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:345
+#: wwstatsbot/render/templates.py:342
 #, python-brace-format
 msgid ""
 "\n"
 "({count} row{plural})"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:346
+#: wwstatsbot/render/templates.py:343
 #, python-brace-format
 msgid ", showing first {count}"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:347
+#: wwstatsbot/render/templates.py:344
 msgid ""
 "\n"
 "… (truncated)"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:348
+#: wwstatsbot/render/templates.py:345
 msgid "OK"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:353
+#: wwstatsbot/render/templates.py:350
 msgid ""
 "Invalid parameter! Syntax:\n"
 "<code>/search [achievement_to_search]</code>\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:354
+#: wwstatsbot/render/templates.py:351
 msgid ""
 "Invalid parameter! Syntax:\n"
 "<code>/info [achievement_to_search]</code>\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:355
+#: wwstatsbot/render/templates.py:352
 msgid "No matching achievements found!\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:357
+#: wwstatsbot/render/templates.py:354
 msgid ""
 "Reply to a message that mentions players directly. Plain @username "
 "mentions don't work."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:360
+#: wwstatsbot/render/templates.py:357
 msgid "the requester"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:364
+#: wwstatsbot/render/templates.py:361
 #, python-brace-format
 msgid "{count} minutes"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:368
+#: wwstatsbot/render/templates.py:365
 msgid "I have sent you your achievement list in PM."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:369
+#: wwstatsbot/render/templates.py:366
 msgid "You have to start me in PM first."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:370
+#: wwstatsbot/render/templates.py:367
 msgid "Start Me!"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:371
+#: wwstatsbot/render/templates.py:368
 msgid ""
 "Thank you for starting me. Use /stats and /achievements to check your "
 "related stats!"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:373
+#: wwstatsbot/render/templates.py:370
 #, python-brace-format
 msgid ""
 "Use /stats for stats. Use /achievements or /achv for achivement list.\n"
@@ -756,41 +749,41 @@ msgid ""
 "achievements."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:394
+#: wwstatsbot/render/templates.py:391
 #, python-brace-format
 msgid ""
 "<a href='{url}'>{name}</a>{badge} the {role} has <b>{games}</b> games "
 "played and <b>{achievements}</b> achievements unlocked.\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:400
+#: wwstatsbot/render/templates.py:397
 #, python-brace-format
 msgid ""
 "<a href='tg://user?id={user_id}'>{name}</a>{badge} has not played any "
 "games yet.\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:403
+#: wwstatsbot/render/templates.py:400
 #, python-brace-format
 msgid "<i>…and {count} more joined.</i>\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:418
+#: wwstatsbot/render/templates.py:415
 msgid ""
 "\n"
 "<tg-emoji emoji-id='5447644880824181073'>⚠</tg-emoji> <i>Please read "
 "/rules@ExecutrixBot and answer the #quiz before playing</i>\n"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:423
+#: wwstatsbot/render/templates.py:420
 msgid "Join announcements are <b>on</b> for this chat."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:424
+#: wwstatsbot/render/templates.py:421
 msgid "Join announcements are <b>off</b> for this chat."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:426
+#: wwstatsbot/render/templates.py:423
 #, python-brace-format
 msgid ""
 "Join announcements are currently <b>{state}</b>.\n"
@@ -805,11 +798,11 @@ msgstr ""
 msgid "off"
 msgstr ""
 
-#: wwstatsbot/render/templates.py:433
+#: wwstatsbot/render/templates.py:430
 msgid "Join announcements are a group feature — there is nobody to announce here."
 msgstr ""
 
-#: wwstatsbot/render/templates.py:434
+#: wwstatsbot/render/templates.py:431
 msgid "Only this group's admins can change join announcements."
 msgstr ""
 
