@@ -539,3 +539,62 @@ async def test_steal_is_silent_without_a_session(context):
     context.args = ["omu"]
     await gamesession.steal_cmd(FakeUpdate(message=msg), context)
     assert msg.replies == []
+
+
+# --- A role model stays with its role ---------------------------------------
+
+
+def _table():
+    chat = {}
+    data = session.start(chat, 1, [(1, "Ann"), (2, "Bo"), (3, "Cy"), (4, "Di")], [], 0)
+    return data
+
+
+def test_a_role_model_follows_the_role_when_players_swap_by_typing_role():
+    """Nobody uses /steal: the thief and the victim each type their own /role."""
+    data = _table()
+    session.set_roles(data, 1, ["doppelganger"])
+    session.set_model(data, 1, 4)
+    session.set_roles(data, 2, ["thief"])
+
+    session.set_roles(data, 2, ["doppelganger"])  # the new Doppelganger speaks first...
+    session.set_roles(data, 1, ["thief"])  # ...and the old one drops it afterwards
+
+    assert data["players"]["2"]["model"] == 4
+    assert data["players"]["1"]["model"] is None
+
+
+def test_a_role_model_is_remembered_when_the_old_holder_speaks_first():
+    data = _table()
+    session.set_roles(data, 1, ["wild_child"])
+    session.set_model(data, 1, 4)
+    session.set_roles(data, 2, ["thief"])
+
+    session.set_roles(data, 1, ["thief"])
+    assert data["players"]["1"]["model"] is None
+    session.set_roles(data, 2, ["wild_child"])
+
+    assert data["players"]["2"]["model"] == 4
+
+
+def test_a_corrected_role_gets_its_model_back():
+    data = _table()
+    session.set_roles(data, 1, ["doppelganger"])
+    session.set_model(data, 1, 4)
+    session.set_roles(data, 1, ["villager"])
+    session.set_roles(data, 1, ["doppelganger"])
+    assert data["players"]["1"]["model"] == 4
+
+
+def test_a_copied_doppelganger_model_is_not_handed_on():
+    data = _table()
+    session.set_roles(data, 1, ["doppelganger"])
+    session.set_roles(data, 4, ["seer"])
+    session.set_model(data, 1, 4)
+    session.set_alive(data, 4, False)
+    session.apply_transforms(data)
+    assert data["players"]["1"]["roles"] == ["seer"]
+    session.set_roles(data, 1, ["villager"])
+    session.set_roles(data, 2, ["doppelganger"])
+    assert data["players"]["2"]["model"] is None
+    assert "doppelganger" not in data.get("role_models", {})
