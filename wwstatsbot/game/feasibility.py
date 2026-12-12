@@ -398,12 +398,37 @@ def reachable_roles(candidates, composition, facts=None, key=None):
     stealable = [role for role in composition.roles if not roles_registry.has_tag(role, roles_registry.STEAL_IMMUNE)]
     if composition.present("thief") and any(role in stealable for role in candidates):
         reachable.update(stealable)
+        # ...and a stolen Doppelgänger is a Doppelgänger, so whatever one could copy is within
+        # reach too — an Alpha included, which the Thief could never rob directly. Without
+        # this the Thief's list missed Strongest Alpha in a game where the route was real.
+        # The seat is stolen *with* its choice, so a Doppelgänger who has named a model puts
+        # exactly that model's lot in reach and nothing else; one still to choose leaves the
+        # whole table open. Skipped for a holder who already is one: their own copy was
+        # narrowed above, and the theft does not reopen it.
+        if "doppelganger" in stealable and "doppelganger" not in candidates:
+            reachable.update(_stolen_doppelganger_roles(composition, facts))
 
     # The bar turns lowly villagers into drunks.
     if "villager" in candidates and composition.present("barkeep"):
         reachable.add("drunk")
 
     return frozenset(reachable)
+
+
+def _stolen_doppelganger_roles(composition, facts):
+    """What a Thief could end up copying by taking a Doppelgänger's seat.
+
+    Every Doppelgänger we can see is a seat that could be taken, and each carries its own
+    choice: one with no model recorded (or one we cannot pin down) leaves the whole
+    composition open, which is also the answer with no facts at all.
+    """
+    holders = [key for key, roles in facts.player_roles.items() if "doppelganger" in roles] if facts else []
+    if not holders:
+        return composition.roles
+    out = set()
+    for key in holders:
+        out.update(_shadowable_roles(composition, facts, key))
+    return out
 
 
 def _shadowable_roles(composition, facts, key):

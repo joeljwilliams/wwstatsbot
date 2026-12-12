@@ -282,15 +282,51 @@ def set_roles(session, user_id, role_ids):
     whether their reveal landed, and must not undo the `/rm` they already made — and
     dropped when the player moves to a different role, including from one model role to the
     other, since a Wild Child's pick says nothing about whom a Doppelgänger copies.
+
+    Dropped from the *player*, not lost: `_carry_role_models` hands it to whoever next holds
+    that role, so a theft done with two `/role`s does not make the new holder choose again.
     """
     entry = player(session, user_id)
     if entry is None:
         return None
-    before = set(entry["roles"])
+    before = list(entry["roles"])
     entry["roles"] = _settle_seer_fool(session, user_id, role_ids)
-    if not (before & set(entry["roles"]) & set(ROLE_MODEL_ROLES)):
+    _carry_role_models(session, user_id, before)
+    if not set(entry["roles"]) & set(ROLE_MODEL_ROLES):
         entry["model"] = None
     return entry
+
+
+def _carry_role_models(session, user_id, before):
+    """Keep a role model with its role when the role changes hands through /role.
+
+    The Thief swaps identities and the built-in /steal moves the model along with them
+    (`swap_roles`). But players mostly do not use it: the thief and the victim each type
+    their own `/role`, and with the model stored against the *player* the old Doppelgänger
+    kept a choice that is no longer theirs while the new one started from nothing and had to
+    name it all over again. The choice is made once and cannot be changed for the rest of the
+    game, so it is remembered here and handed to whoever next holds the role.
+
+    Order-independent, because the two `/role`s arrive in either order: a model taken off
+    somebody who dropped the role goes straight to anyone already holding it without one,
+    and is otherwise held in `role_models` for whoever claims it next.
+    """
+    entry = player(session, user_id)
+    remembered = session.setdefault("role_models", {})
+    for role in ROLE_MODEL_ROLES:
+        had, has = role in before, role in entry["roles"]
+        if had and not has and entry["model"] is not None:
+            heir = next(
+                (e for uid, e in players_in_order(session) if uid != user_id and _has(e, role) and e["model"] is None),
+                None,
+            )
+            if heir is not None:
+                heir["model"] = entry["model"]
+            else:
+                remembered[role] = entry["model"]
+            entry["model"] = None
+        elif has and not had and entry["model"] is None and role in remembered:
+            entry["model"] = remembered.pop(role)
 
 
 def _settle_seer_fool(session, user_id, role_ids):
@@ -684,6 +720,7 @@ def apply_transforms(session):
                 if model is not None and model["roles"]:
                     entry["roles"] = list(model["roles"])
                     entry["model"] = None
+                    session.get("role_models", {}).pop("doppelganger", None)
                     changes.append({"user_id": uid, "roles": list(entry["roles"]), "reason": BY_MODEL_DEATH})
                     changed = True
 
