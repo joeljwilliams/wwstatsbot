@@ -44,6 +44,7 @@ from wwstatsbot.handlers.common import (
     mentioned_usernames,
     mentioned_users,
     remember_players,
+    set_job_language,
     utf16_piece,
     utf16_units,
 )
@@ -2363,6 +2364,7 @@ def _cancel_restart_expiry(context, chat_id):
 
 async def _restart_expired(context):
     """The restart window closed: forget the session and take the button away."""
+    set_job_language(context)
     chat_id = context.job.chat_id
     if session.get(context.chat_data) is not None:
         # Restarted, or a new /gs opened one. Either way this job is about a session that
@@ -2440,6 +2442,7 @@ async def _post_list(context, chat_id, session_data):
 
 async def _publish(context):
     """Bring both live messages up to date. The debounce's callback."""
+    set_job_language(context)
     chat_id = context.job.chat_id
     session_data = session.get(context.chat_data)
     if session_data is None:
@@ -2545,6 +2548,7 @@ def _postpone_role_notice(context, chat_id, seconds):
 
 async def _role_notice(context):
     """The window closed: name everybody who revealed inside it, in one message."""
+    set_job_language(context)
     chat_id = context.job.chat_id
     session_data = session.get(context.chat_data)
     if session_data is None:
@@ -2595,6 +2599,7 @@ async def _idle_warning(context):
     nobody typing commands — that is what put the warning here — so the only answer it was
     previously offered was to remember to type one within the grace period.
     """
+    set_job_language(context)
     chat_id = context.job.chat_id
     if session.get(context.chat_data) is None:
         return
@@ -2618,6 +2623,7 @@ async def _idle_warning(context):
 
 async def _idle_end(context):
     """The grace period ran out. End the session rather than leave it capturing /role."""
+    set_job_language(context)
     chat_id = context.job.chat_id
     session_data = session.get(context.chat_data)
     if session_data is None:

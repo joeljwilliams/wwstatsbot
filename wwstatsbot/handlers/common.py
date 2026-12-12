@@ -237,3 +237,14 @@ async def set_update_language(update, context):
     except Exception:
         logger.warning("language_resolution_failed")
         i18n.set_current_lang(i18n.DEFAULT_LANG)
+
+
+def set_job_language(context):
+    """Render a scheduled job in its chat's language.
+
+    Jobs run outside any update, so the gate in `set_update_language` never saw them and they
+    would render English into a chat that chose otherwise. A job belongs to one chat and
+    `context.chat_data` is that chat's, so the stored choice is all there is to read; a
+    member's own Telegram language is not consulted, as in any group.
+    """
+    i18n.set_current_lang(i18n.resolve_lang(chat_type="group", stored_lang=stored_lang(context.chat_data)))
