@@ -100,7 +100,7 @@ ROLES = {
     # --- Village ---
     "villager": {"name": "Villager", "emoji": "👱", "team": VILLAGE, "tags": _tags(), "aliases": ("vg", "lvg")},
     "drunk": {"name": "Drunk", "emoji": "🍻", "team": VILLAGE, "tags": _tags(), "aliases": ()},
-    "seer": {"name": "Seer", "emoji": "👳", "team": VILLAGE, "tags": _tags(), "aliases": ()},
+    "seer": {"name": "Seer", "emoji": "👳", "team": VILLAGE, "tags": _tags(), "aliases": ("se",)},
     "cursed": {
         "name": "Cursed",
         "emoji": "😾",
@@ -287,7 +287,7 @@ ROLES = {
         "emoji": "🔪",
         "team": SOLO,
         "tags": _tags(KILLER, NIGHT_KILLER, VISITOR, BAD, LONER, CULT_IMMUNE, STEAL_IMMUNE),
-        "aliases": ("sk",),
+        "aliases": ("sk", "va"),
     },
     "arsonist": {
         "name": "Arsonist",
