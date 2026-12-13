@@ -99,8 +99,8 @@ def _tags(*names):
 ROLES = {
     # --- Village ---
     "villager": {"name": "Villager", "emoji": "👱", "team": VILLAGE, "tags": _tags(), "aliases": ("vg", "lvg")},
-    "drunk": {"name": "Drunk", "emoji": "🍻", "team": VILLAGE, "tags": _tags(), "aliases": ()},
-    "seer": {"name": "Seer", "emoji": "👳", "team": VILLAGE, "tags": _tags(), "aliases": ()},
+    "drunk": {"name": "Drunk", "emoji": "🍻", "team": VILLAGE, "tags": _tags(), "aliases": ("dr",)},
+    "seer": {"name": "Seer", "emoji": "👳", "team": VILLAGE, "tags": _tags(), "aliases": ("se",)},
     "cursed": {
         "name": "Cursed",
         "emoji": "😾",
@@ -108,7 +108,13 @@ ROLES = {
         "tags": _tags(POTENTIAL_WOLF, ROLE_SWING),
         "aliases": (),
     },
-    "harlot": {"name": "Harlot", "emoji": "💋", "team": VILLAGE, "tags": _tags(VISITOR), "aliases": ("slut", "hoe")},
+    "harlot": {
+        "name": "Harlot",
+        "emoji": "💋",
+        "team": VILLAGE,
+        "tags": _tags(VISITOR),
+        "aliases": ("slut", "hoe", "ha"),
+    },
     "beholder": {"name": "Beholder", "emoji": "👁", "team": VILLAGE, "tags": _tags(), "aliases": ("bh",)},
     "gunner": {"name": "Gunner", "emoji": "🔫", "team": VILLAGE, "tags": _tags(KILLER), "aliases": ()},
     # Wolf-team by win condition, but a villager in every mechanical sense until the last
@@ -134,7 +140,7 @@ ROLES = {
         "emoji": "🙇",
         "team": VILLAGE,
         "tags": _tags(),
-        "aliases": ("apps", "appseer", "apprentice"),
+        "aliases": ("app", "apps", "appseer", "apprentice"),
     },
     "cultist_hunter": {
         "name": "Cultist Hunter",
@@ -287,7 +293,7 @@ ROLES = {
         "emoji": "🔪",
         "team": SOLO,
         "tags": _tags(KILLER, NIGHT_KILLER, VISITOR, BAD, LONER, CULT_IMMUNE, STEAL_IMMUNE),
-        "aliases": ("sk",),
+        "aliases": ("sk", "va"),
     },
     "arsonist": {
         "name": "Arsonist",
@@ -453,6 +459,30 @@ NAMES_BY_LANG = {"fa": FA_NAMES}
 
 FA_ALIASES = {normalise_fa(name): role_id for role_id, name in FA_NAMES.items()}
 
+# What a Persian group actually types: the first word of a compound name ("فرقه" for
+# "فرقه گرا"), the way an English table types "alpha" for the Alpha Wolf. Seen in production
+# on 2026-12-12, when each of these was refused. Kept apart from `FA_NAMES` because that table
+# is also what the bot *prints* — adding these there would change what the roster says — and
+# apart from `FA_ALIASES` so the one-name-per-role invariant over the official names still
+# holds. "گرگ" alone is the plain werewolf; the other wolves are spelt out ("گرگ آلفا").
+FA_SHORT_FORMS = {
+    normalise_fa(typed): role_id
+    for typed, role_id in {
+        "فرقه": "cultist",
+        "جادو": "sorcerer",
+        "فرشته": "guardian_angel",
+        "قاتل": "serial_killer",
+        "گور": "grave_digger",
+        "صلح": "pacifist",
+        "الهه": "cupid",
+        "گرگ": "werewolf",
+        "روس": "villager",
+        "الفا": "alpha_wolf",
+        "ریش": "wise_elder",
+        "الکلی": "drunk",
+    }.items()
+}
+
 
 def resolve(text):
     """Role ids for a typed name: one id, two for the Seer/Fool pair, or () if unknown.
@@ -465,7 +495,8 @@ def resolve(text):
     translate arrives in English.
     """
     if text and _PERSIAN_LETTER.search(text):
-        role_id = FA_ALIASES.get(normalise_fa(text))
+        key = normalise_fa(text)
+        role_id = FA_ALIASES.get(key) or FA_SHORT_FORMS.get(key)
         if role_id is not None:
             return (role_id,)
     return ALIASES.get(normalise(text), ())
