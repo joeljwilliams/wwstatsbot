@@ -44,6 +44,7 @@ from wwstatsbot.handlers.common import (
     mentioned_usernames,
     mentioned_users,
     remember_players,
+    set_job_language,
     utf16_piece,
     utf16_units,
 )
@@ -74,7 +75,7 @@ _FULL_LIST_PREFIX = "standin:full:"
 _STOP_ARM_SECONDS = 15
 
 # Only these two roles have a role model, so only they are valid /rm targets.
-_ROLE_MODEL_ROLES = ("wild_child", "doppelganger")
+_ROLE_MODEL_ROLES = session.ROLE_MODEL_ROLES
 
 # "I am the Beholder and there is no Seer." The Beholder is shown the real Seer at the
 # start of the game, so this is the one claim that can settle the Seer/Fool question for
@@ -496,7 +497,7 @@ def _remember_table(context, session_data):
 
     The **whole** table, dead included. Achievements do not die with the player, and a
     list that shrank every round would look exactly like a mention having gone missing —
-    the failure /schall already names dropped alts to avoid. That is also why the session
+    the failure /schall's "Couldn't check" line already exists to avoid. That is also why the session
     is the source rather than the roster message it came from: the game bot stops linking a
     player once they are out, so its later lists name only the living, while the session
     keeps everybody and their ids for the length of the game.
@@ -2363,6 +2364,7 @@ def _cancel_restart_expiry(context, chat_id):
 
 async def _restart_expired(context):
     """The restart window closed: forget the session and take the button away."""
+    set_job_language(context)
     chat_id = context.job.chat_id
     if session.get(context.chat_data) is not None:
         # Restarted, or a new /gs opened one. Either way this job is about a session that
@@ -2440,6 +2442,7 @@ async def _post_list(context, chat_id, session_data):
 
 async def _publish(context):
     """Bring both live messages up to date. The debounce's callback."""
+    set_job_language(context)
     chat_id = context.job.chat_id
     session_data = session.get(context.chat_data)
     if session_data is None:
@@ -2545,6 +2548,7 @@ def _postpone_role_notice(context, chat_id, seconds):
 
 async def _role_notice(context):
     """The window closed: name everybody who revealed inside it, in one message."""
+    set_job_language(context)
     chat_id = context.job.chat_id
     session_data = session.get(context.chat_data)
     if session_data is None:
@@ -2595,6 +2599,7 @@ async def _idle_warning(context):
     nobody typing commands — that is what put the warning here — so the only answer it was
     previously offered was to remember to type one within the grace period.
     """
+    set_job_language(context)
     chat_id = context.job.chat_id
     if session.get(context.chat_data) is None:
         return
@@ -2618,6 +2623,7 @@ async def _idle_warning(context):
 
 async def _idle_end(context):
     """The grace period ran out. End the session rather than leave it capturing /role."""
+    set_job_language(context)
     chat_id = context.job.chat_id
     session_data = session.get(context.chat_data)
     if session_data is None:

@@ -22,6 +22,7 @@ import pytest
 from telegram.ext import ApplicationHandlerStop, TypeHandler
 
 from wwstatsbot import main
+from wwstatsbot.handlers import common
 
 
 def update(**kwargs):
@@ -90,6 +91,9 @@ def test_the_gate_runs_before_every_other_handler():
         for group, handlers in app.handlers.items()
         for handler in handlers
         if getattr(handler, "callback", None) is not main._drop_edited_messages
+        # The language gate sits earlier still on purpose, and can never stop an update, so
+        # it protects nothing and is protected from nothing.
+        and getattr(handler, "callback", None) is not common.set_update_language
     ]
 
     assert len(groups) == 1, "the edited-message gate is not registered"

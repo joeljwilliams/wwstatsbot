@@ -126,9 +126,6 @@ SCHALL_TOGGLE_TO_MISSING = N_("☑️ Show who hasn't ({count})")
 # Footer noting players that couldn't be checked: @username mentions carry no
 # user id (so no stats lookup is possible) and any that errored out.
 SCHALL_UNRESOLVED = N_("\n<i>Couldn't check: {names}</i>\n")
-# Alt accounts are left out of the check entirely (see handlers/search.py). Saying so is
-# what stops "Checked 5 players" reading as a lost mention when six were named.
-SCHALL_IGNORED_ALTS = N_("\n<i>{names} ignored as alts</i>\n")
 # These name /sch, not /schall: /sch is the advertised spelling and routes here on
 # its own when it replies to a bot message that mentions players. /schall still
 # works when typed, it's just no longer the way anyone is told to reach this.
@@ -432,6 +429,16 @@ WELCOME_STATE_OFF = N_("off")
 # saying nothing, because a command that silently does nothing reads as broken.
 WELCOME_GROUP_ONLY = N_("Join announcements are a group feature — there is nobody to announce here.")
 WELCOME_ADMINS_ONLY = N_("Only this group's admins can change join announcements.")
+
+# --- /lang (handlers/language.py) -------------------------------------------
+
+LANG_STATE = N_(
+    "Language: <b>{language}</b>\nSet it with <code>/lang {choices}</code>, or <code>/lang auto</code> to clear it."
+)
+LANG_SET = N_("Language set to <b>{language}</b>.")
+LANG_CLEARED = N_("Language cleared \N{EM DASH} now answering in <b>{language}</b>.")
+LANG_UNKNOWN = N_("I don't speak that. Try <code>/lang {choices}</code>, or <code>/lang auto</code>.")
+LANG_ADMINS_ONLY = N_("Only this group's admins can change its language.")
 
 # --- Inline mode result titles (handlers/inline.py) ------------------------
 
@@ -826,3 +833,43 @@ STANDIN_IDLE_ENDED = N_(
     "Stand-in session ended — nothing happened for a while. Tap Restart on the roster within "
     "{minutes} minutes to carry on where it left off."
 )
+
+
+# --- Translation happens on access, not at the call site -------------------
+#
+# Everything above is plain English, and nothing else in the bot knows otherwise: a handler
+# still writes `t.NAME` or `t.NAME.format(...)`. What changed is that the constants no longer
+# exist as module globals once this file has loaded. They are moved into `_SOURCE`, so a
+# lookup misses the module dictionary and lands in `__getattr__`, which hands back the text in
+# the language of the update being handled (see i18n._CURRENT). The alternative — wrapping
+# every use in a call — is two hundred edits, each a place to forget one.
+#
+# English is the identity: `translator("en")` returns the msgid, so in English `t.NAME` is
+# the very string defined above and every rendered message is byte-identical to before.
+# A key with no translation does the same, so a half-translated catalog degrades per message.
+#
+# Consequences worth knowing: a template read at *import* time (PUBLIC_COMMANDS) is English,
+# because there is no update yet; and `dir(t)` still lists every constant (see __dir__), which
+# the cross-checks in tests/test_templates.py rely on.
+
+from wwstatsbot import i18n  # noqa: E402  (deliberately after the definitions it wraps)
+
+_SOURCE = {name: value for name, value in list(globals().items()) if name.isupper() and isinstance(value, str)}
+for _name in _SOURCE:
+    del globals()[_name]
+del _name
+
+
+def __getattr__(name):
+    try:
+        source = _SOURCE[name]
+    except KeyError:
+        raise AttributeError("module {!r} has no attribute {!r}".format(__name__, name)) from None
+    # gettext("") is the catalog's own header, never an empty string to translate.
+    if not source:
+        return source
+    return i18n.translator(i18n.current_lang()).gettext(source)
+
+
+def __dir__():
+    return sorted(set(globals()) | set(_SOURCE))

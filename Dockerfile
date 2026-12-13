@@ -23,6 +23,29 @@ COPY pyproject.toml uv.lock ./
 # is run (`python -m wwstatsbot`), never installed — there is no build backend.
 RUN uv sync --frozen --no-dev --no-install-project
 
+# ---- catalogs: compile the translators' .po files into the .mo files gettext reads ----
+# A separate stage because Babel is a dev-time tool and must not ride into the runtime image.
+# The .mo files are build output and are not committed (see .gitignore), so without this the
+# image would hold the .po sources and the bot would answer every language in English — with
+# nothing but an `i18n_catalog_missing` log line to say so.
+FROM python:3.12-slim AS catalogs
+COPY --from=ghcr.io/astral-sh/uv:0.10 /uv /bin/uv
+ENV UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_PROJECT_ENVIRONMENT=/opt/babel-venv
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-install-project --no-default-groups --group i18n
+COPY wwstatsbot/locales/ ./locales/
+# `pybabel compile` exits non-zero when it finds no catalogs, which is the normal state of a
+# bot with no translation merged yet, so compile only when there is something to compile. A
+# .po that is *broken* still fails the build here, which is what we want.
+RUN if find locales -name '*.po' | grep -q .; then \
+        /opt/babel-venv/bin/pybabel compile -d locales --statistics; \
+    else \
+        echo "no .po catalogs yet; nothing to compile"; \
+    fi
+
 # ---- runtime: minimal image with only the venv + app code ----
 FROM python:3.12-slim
 
@@ -56,6 +79,9 @@ WORKDIR /app
 # added without its own line still built a valid image, and the bot then died at startup
 # with ModuleNotFoundError. The docker CI job still runs the module for that reason.
 COPY wwstatsbot/ ./wwstatsbot/
+# Laid over the package's own locales/ so the compiled .mo files sit beside their .po sources,
+# where i18n.LOCALE_DIR looks for them.
+COPY --from=catalogs /app/locales/ ./wwstatsbot/locales/
 
 # Run as an unprivileged user.
 RUN useradd --create-home --uid 10001 appuser

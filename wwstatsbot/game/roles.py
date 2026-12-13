@@ -20,14 +20,18 @@ Two distinctions are load-bearing and easy to collapse by accident:
   caller compute a reachable ceiling instead of a starting count.
 
 Role display names are **data, not prose** — they are the game's own vocabulary, and a
-player typing ``/role bk`` expects "Barkeep 🍸" back in any locale. They deliberately do
-not live in templates.py and are not translated, for the same reason command words aren't.
+player typing ``/role bk`` expects "Barkeep 🍸" back. They deliberately do not live in
+templates.py or the gettext catalogs: a translator would be inventing names the game already
+has. Where the game bot has an official name in the chat's language (``FA_NAMES``, lifted from
+its own language file) ``display`` uses that one, and everything else is English.
 """
 
 import difflib
 import re
 
 from unidecode import unidecode
+
+from wwstatsbot import i18n
 
 # --- Teams -----------------------------------------------------------------
 
@@ -95,8 +99,8 @@ def _tags(*names):
 ROLES = {
     # --- Village ---
     "villager": {"name": "Villager", "emoji": "👱", "team": VILLAGE, "tags": _tags(), "aliases": ("vg", "lvg")},
-    "drunk": {"name": "Drunk", "emoji": "🍻", "team": VILLAGE, "tags": _tags(), "aliases": ()},
-    "seer": {"name": "Seer", "emoji": "👳", "team": VILLAGE, "tags": _tags(), "aliases": ()},
+    "drunk": {"name": "Drunk", "emoji": "🍻", "team": VILLAGE, "tags": _tags(), "aliases": ("dr",)},
+    "seer": {"name": "Seer", "emoji": "👳", "team": VILLAGE, "tags": _tags(), "aliases": ("se",)},
     "cursed": {
         "name": "Cursed",
         "emoji": "😾",
@@ -104,7 +108,13 @@ ROLES = {
         "tags": _tags(POTENTIAL_WOLF, ROLE_SWING),
         "aliases": (),
     },
-    "harlot": {"name": "Harlot", "emoji": "💋", "team": VILLAGE, "tags": _tags(VISITOR), "aliases": ("slut", "hoe")},
+    "harlot": {
+        "name": "Harlot",
+        "emoji": "💋",
+        "team": VILLAGE,
+        "tags": _tags(VISITOR),
+        "aliases": ("slut", "hoe", "ha"),
+    },
     "beholder": {"name": "Beholder", "emoji": "👁", "team": VILLAGE, "tags": _tags(), "aliases": ("bh",)},
     "gunner": {"name": "Gunner", "emoji": "🔫", "team": VILLAGE, "tags": _tags(KILLER), "aliases": ()},
     # Wolf-team by win condition, but a villager in every mechanical sense until the last
@@ -130,7 +140,7 @@ ROLES = {
         "emoji": "🙇",
         "team": VILLAGE,
         "tags": _tags(),
-        "aliases": ("apps", "appseer", "apprentice"),
+        "aliases": ("app", "apps", "appseer", "apprentice"),
     },
     "cultist_hunter": {
         "name": "Cultist Hunter",
@@ -283,7 +293,7 @@ ROLES = {
         "emoji": "🔪",
         "team": SOLO,
         "tags": _tags(KILLER, NIGHT_KILLER, VISITOR, BAD, LONER, CULT_IMMUNE, STEAL_IMMUNE),
-        "aliases": ("sk",),
+        "aliases": ("sk", "va"),
     },
     "arsonist": {
         "name": "Arsonist",
@@ -444,7 +454,34 @@ def normalise_fa(text):
     return "".join(ch for ch in text.translate(_FA_FOLD) if _PERSIAN_LETTER.match(ch))
 
 
+# Display tables by language. English is the registry itself and needs no entry.
+NAMES_BY_LANG = {"fa": FA_NAMES}
+
 FA_ALIASES = {normalise_fa(name): role_id for role_id, name in FA_NAMES.items()}
+
+# What a Persian group actually types: the first word of a compound name ("فرقه" for
+# "فرقه گرا"), the way an English table types "alpha" for the Alpha Wolf. Seen in production
+# on 2026-12-12, when each of these was refused. Kept apart from `FA_NAMES` because that table
+# is also what the bot *prints* — adding these there would change what the roster says — and
+# apart from `FA_ALIASES` so the one-name-per-role invariant over the official names still
+# holds. "گرگ" alone is the plain werewolf; the other wolves are spelt out ("گرگ آلفا").
+FA_SHORT_FORMS = {
+    normalise_fa(typed): role_id
+    for typed, role_id in {
+        "فرقه": "cultist",
+        "جادو": "sorcerer",
+        "فرشته": "guardian_angel",
+        "قاتل": "serial_killer",
+        "گور": "grave_digger",
+        "صلح": "pacifist",
+        "الهه": "cupid",
+        "گرگ": "werewolf",
+        "روس": "villager",
+        "الفا": "alpha_wolf",
+        "ریش": "wise_elder",
+        "الکلی": "drunk",
+    }.items()
+}
 
 
 def resolve(text):
@@ -458,7 +495,8 @@ def resolve(text):
     translate arrives in English.
     """
     if text and _PERSIAN_LETTER.search(text):
-        role_id = FA_ALIASES.get(normalise_fa(text))
+        key = normalise_fa(text)
+        role_id = FA_ALIASES.get(key) or FA_SHORT_FORMS.get(key)
         if role_id is not None:
             return (role_id,)
     return ALIASES.get(normalise(text), ())
@@ -495,7 +533,11 @@ def display(role_id):
     role = ROLES.get(role_id)
     if role is None:
         return role_id
-    return "{} {}".format(role["name"], role["emoji"])
+    # The name in the language of the update being handled, when the game has one. English is
+    # the fallback for every role the game never translated (the Spumpkin) and for every
+    # language without a table, so nothing renders differently until somebody asks for `fa`.
+    name = NAMES_BY_LANG.get(i18n.current_lang(), {}).get(role_id) or role["name"]
+    return "{} {}".format(name, role["emoji"])
 
 
 def team_of(role_id):

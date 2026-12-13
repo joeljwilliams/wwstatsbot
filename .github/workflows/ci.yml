@@ -101,6 +101,15 @@ jobs:
           import telegram, httpx, asyncpg, structlog, redis, unidecode
           print('deps import OK, ptb', telegram.__version__)"
 
+      - name: Confirm every translation was compiled into the image
+        # A .po with no .mo beside it is a language the bot silently answers in English.
+        run: |
+          docker run --rm wwstatsbot:ci python -c "
+          import pathlib, sys
+          root = pathlib.Path('wwstatsbot/locales')
+          missing = [str(p) for p in root.glob('*/LC_MESSAGES/*.po') if not p.with_suffix('.mo').exists()]
+          sys.exit('no compiled catalog for: ' + ', '.join(missing) if missing else 0)"
+
       - name: Confirm the bot exits cleanly without configuration
         # main() must fail fast with its own message, not a traceback — this also
         # proves the package still imports in an environment with no config at all.

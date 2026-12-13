@@ -72,6 +72,9 @@ UNADVERTISED = [
     # The switch that governs them. Out of the menu with the rest: it does nothing in a
     # private chat, and it is a group-admin decision rather than a player's.
     "gm",
+    # The chat's language. Held out of the menu until there is a second language to choose:
+    # advertising a command whose only answer is "English" invites a tap that does nothing.
+    "lang",
 ]
 
 # Aliases for the stand-in's lynch-order commands: the spelt-out forms of lo/slo/rslo.

@@ -377,6 +377,19 @@ release with generated notes. Consequences worth knowing:
 
 ### Things that will bite you
 
+**Templates translate on access, and the language is per update.** `render/templates.py`
+moves its constants out of the module namespace when it loads, so `t.NAME` falls through to a
+module `__getattr__` that returns the text in `i18n.current_lang()` — which is why no handler
+or builder passes a language around, and why raw, concatenated and `.format()`-ed uses all
+translate alike. `common.set_update_language` (group `-3`, never stops an update) resolves it
+once per update from `chat_data["lang"]`, falling back to the user's Telegram language in a
+*private* chat only; a group's members never change what the room sees. English is the
+identity, so nothing differs until a catalog exists. Things to know: code outside an update
+(jobs, startup, `PUBLIC_COMMANDS`) renders English; `hasattr`/`dir` on the module still work;
+and a constant must be defined in `templates.py` with `N_()` to be translatable. `/lang`
+(`handlers/language.py`) sets the stored value and is deliberately not in `PUBLIC_COMMANDS`
+until there is a second language to offer.
+
 **An idle bot must say nothing, or it never sleeps.** Railway's Serverless mode watches
 *outbound* traffic and stops a container after ~5 minutes without any; the bot is asked to
 sleep in both environments. So anything this process sends on a timer — a heartbeat, a
@@ -734,7 +747,7 @@ own `_now` wrapper and no two modules have to agree about the time.
 The table rather than the game bot's latest list, and dead players included, for two
 reasons that are easy to get wrong. Achievements do not die with the player, and a list
 that shrank every round would look exactly like a mention having gone missing — the failure
-`/schall` already reports dropped alts to avoid. And the game bot *stops linking a player
+`/schall`'s "Couldn't check" line already exists to avoid. And the game bot *stops linking a player
 once they are out*, so its later lists carry ids for only the living, where the session
 keeps everybody. The record is refreshed on every list followed rather than only at the
 start, so the age reads "when this line-up was last confirmed": during a live game that is
